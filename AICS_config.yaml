@@ -1,0 +1,560 @@
+
+# 脱硝参数
+Boiler:
+  MaxLoad: 600
+  VFR_100BMCR: 2200000
+  GetVals:
+    UnitLoad: T_10CCSEC701AM10 # 锅炉机组负荷
+
+adjust_accuracy: 1.5  #调平精度，主阀控制调平
+NSR: T_10QCB20TNMB001  # 氨氮摩尔比   T_10QCB20TNMB001
+outputLimit: 0.5  # 主调输出限幅
+bias: 10  # 阀门设定值与实际值的偏差限值
+alpha: 1   # PID输出后的比例调节系数，需要设定一个点位
+set_nox_out_a: CKNOMBND_A  # 喷氨控制目标A侧NOX浓度
+set_nox_out_b: CKNOMBND_B  # 喷氨控制目标A侧NOX浓度
+a_part_out_nox_mean: AFQCKJZ  # A分区出口氮氧化物折氧后均值
+b_part_out_nox_mean: BFQCKJZ  # B分区出口氮氧化物折氧后均值
+a_part_in_nox_mean: AFQRKJZ  # A分区入口氮氧化物折氧后均值
+b_part_in_nox_mean: BFQRKJZ  # B分区入口氮氧化物折氧后均值
+
+kf1: 40  # 自适应PID的调整参数，针对大区间
+kf2: 40  # 自适应PID的调整参数，针对小区间
+
+AI:
+#  Model: LSC340-1800
+  Q: AFYQRKYQLL  #1机脱硝A侧反应器入口烟气流量
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  NSR: T_10QCB20TNMB001  # 氨氮摩尔比
+  p_max: 100 # 仪表量程上限
+  v_min: 5  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位，实际值需要根据timeinterval的值确定，比如延时是3分钟，dt可能取1分钟
+  valve_con_error: ACZFKZPCZ_10   # 1A侧总阀控制偏差值，10代表1号机
+  nh3_th: ACZFKZLLZ_10  # 1A侧总阀控制理论值，10代表1号机
+  zfpid-PT: A_P1 # 总阀门串级pid第一级调节比例系数,
+  zfpid-Ki1: A_I1
+  zfpid-kd1: A_D1
+  zfpid-kp2: A_P2
+  zfpid-Ki2: A_I2
+  zfpid-kd2: A_D2  #
+  timeinterval: 180  # 该数值需要现场实测，看看延时实际是多少，直接读取即可，后面如果工艺有变动，重新修改此配置文件，这个参数给dt即可，有个运算逻辑。单位是秒
+  GetVals:
+    set_opening: #设置阀门开度，控制量
+        name: AZFMKZ_10 # 阀门A侧总阀控制量
+        enable: 1    # 阀门1可用于计算
+    set_opening1: #设置阀门开度，控制量
+        name: ACZFGDZ # 阀门A侧总阀门给定值
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: ACZFFKZ # 阀门A侧总阀的反馈值，
+    failure_code:   #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_in1:
+        name: A_NOX_6O2_RK1  # A分区入口烟气N0x浓度折氧后均值
+        enable: 1  # 可用
+    nox_in2:
+      name: A_NOX_6O2_RK2  # A分区入口烟气N0x浓度折氧后均值
+      enable: 1  # 可用
+    o2_in1:
+      name: T_10RDF10AO1BQ001  # A分区入口烟气氧含量
+      enable: 1  # 可用
+    o2_in2:
+      name: T_10RDF10AO2BQ001  # A分区入口烟气氧含量
+      enable: 1  # 可用
+
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: AZFMGZ  # 阀门故障报警
+    e2_1: AZNOXBBH  # NOx 3次不变化故障报警1#机，对应仪表1
+    e2_2: AZNOXBBH_2  # NOx 3次不变化故障报警1#机，对应仪表2
+    e3: AZSCFKDY1  # 输出/反馈开度差值>1%故障报警1#机
+    e4: AZSCKDXY50  # 1输出开度<=50%故障报警1#机
+    e5_1: AZYHLDY8  # 氧含量>8%故障报警1#机，对应仪表1
+    e5_2: AZYHLDY8_2  # 氧含量>8%故障报警1#机，对应仪表2
+
+
+
+A1:
+#  Model: LSC340-1800
+  Enable: True
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5  #需要新增对应的点位
+  Kp: A1_P
+  Kd: A1_D
+  Ki: A1_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ10ACVOP001 # 阀门A1开度控制量
+        enable: 1   # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ10ACVFB001 # 阀门A1的开度，
+    failure_code:   #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: A_NOX_6O2_CK1  # A1仪表出口烟气折氧浓度
+        enable: 1  # 可用
+    o2_out:
+      name: T_10RDG10AO1BQ001  # 1#机SCR反应器A出口烟气o2浓度
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:      # 读取阀门故障的点位，需要增加一个点位，每个阀门增加一个
+    e1: A1FMGZ  # A1阀门故障报警，
+    e2: A1NOXBBH  # A1NOx 3次不变化故障报警1#机
+    e3: A1SCFKDY1  # A1输出/反馈开度差值>1%故障报警1#机
+    e4: A1SCKDXY50  # A1输出开度<=50%故障报警1#机
+    e5: A1YHLDY8  # A1氧含量>8%故障报警1#机
+A2:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: A2_P
+  Kd: A2_D
+  Ki: A2_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ10ACVOP002 # 阀门A1开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ10ACVFB002 # 阀门A1的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1    # 1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: A_NOX_6O2_CK2    # A2仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG10AO2BQ001  # A2仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:
+    e1: A2FMGZ # A2阀门故障报警
+    e2: A2NOXBBH # A2NOx 3次不变化故障报警1#机
+    e3: A2SCFKDY1 # A2输出/反馈开度差值>1%故障报警1#机
+    e4: A2SCKDXY50 # A2输出开度<=50%故障报警1#机
+    e5: A2YHLDY8 # A2氧含量>8%故障报警1#机
+A3:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: A3_P
+  Kd: A3_D
+  Ki: A3_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ10ACVOP003 # 阀门A1开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ10ACVFB003 #  阀门A1的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: A_NOX_6O2_CK3   # A3仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG10AO3BQ001  # A3仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: A3FMGZ  # A3阀门故障报警
+    e2: A3NOXBBH # A3NOx 3次不变化故障报警1#机
+    e3: A3SCFKDY1 # A3输出/反馈开度差值>1%故障报警1#机
+    e4: A3SCKDXY50 # A3输出开度<=50%故障报警1#机
+    e5: A3YHLDY8 # A3氧含量>8%故障报警1#机
+A4:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: A4_P
+  Kd: A4_D
+  Ki: A4_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ10ACVOP004 # 阀门A1开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ10ACVFB004 #  阀门A1的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: A_NOX_6O2_CK4   # A4仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG10AO4BQ001  # A4仪表出口氧含量T_10RDG10AO2BQ001
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: A4FMGZ  # A3阀门故障报警
+    e2: A4NOXBBH # A3NOx 3次不变化故障报警1#机
+    e3: A4SCFKDY1 # A3输出/反馈开度差值>1%故障报警1#机
+    e4: A4SCKDXY50 # A3输出开度<=50%故障报警1#机
+    e5: A4YHLDY8 # A3氧含量>8%故障报警1#机
+A5:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: A5_P
+  Kd: A5_D
+  Ki: A5_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ10ACVOP005 # 阀门A1开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ10ACVFB005 #  阀门A1的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: A_NOX_6O2_CK5   # A5仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG10AO5BQ001  # A1仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: A5FMGZ  # A3阀门故障报警
+    e2: A5NOXBBH # A3NOx 3次不变化故障报警1#机
+    e3: A5SCFKDY1 # A3输出/反馈开度差值>1%故障报警1#机
+    e4: A5SCKDXY50 # A3输出开度<=50%故障报警1#机
+    e5: A5YHLDY8 # A3氧含量>8%故障报警1#机
+A6:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: A6_P
+  Kd: A6_D
+  Ki: A6_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ10ACVOP006 # 阀门A1开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ10ACVFB006 #  阀门A1的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: A_NOX_6O2_CK6   # A6仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG10AO6BQ001  # A6仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: A6FMGZ  # A3阀门故障报警
+    e2: A6NOXBBH # A3NOx 3次不S变化故障报警1#机
+    e3: A6SCFKDY1 # A3输出/反馈开度差值>1%故障报警1#机
+    e4: A6SCKDXY50 # A3输出开度<=50%故障报警1#机
+    e5: A6YHLDY8 # A3氧含量>8%故障报警1#机
+
+BI:
+#  Model: LSC340-1800
+  Q: BFYQRKYQLL #1机脱硝B侧反应器入口烟气流量  AFYQRKYQLL
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 0  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  valve_con_error: BCZFKZPCZ_10   # 1B侧总阀控制偏差值，10代表1号机
+  nh3_th: BCZFKZLLZ_10  # 1B侧总阀控制理论值，10代表1号机
+  zfpid-kp1: B_P1 # 总阀门串级pid第一级调节比例系数
+  zfpid-Ki1: B_I1
+  zfpid-kd1: B_D1
+  zfpid-kp2: B_P2
+  zfpid-Ki2: B_I2
+  zfpid-kd2: B_D2
+  timeinterval:
+  GetVals:
+    set_opening: #设置阀门开度，控制量
+        name: BZFMKZ_10 # 阀门A侧总阀控制量
+        enable: 1    # 阀门1可用于计算
+    set_opening1: #设置阀门开度，控制量
+        name: BCZFGDZ # 阀门A侧总阀控制量
+        enable: 1    # 阀门1可用于计算
+#    set_value:  #设定值
+#        name: T_10RDG10ALSV001
+#        enable: 1
+    get_opening:  #获取阀门开度，反馈量
+        name: BCZFFKZ # 阀门A侧总阀的反馈值，
+    failure_code:   #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_in1:
+        name: B_NOX_6O2_RK1  # A分区入口烟气N0x浓度折氧后均值
+        enable: 1  # 可用
+    nox_in2:
+      name: B_NOX_6O2_RK2  # A分区入口烟气N0x浓度折氧后均值
+      enable: 1  # 可用
+    o2_in1:
+      name: T_10RDF20BO1BQ001  # A分区入口烟气氧含量
+      enable: 1  # 可用
+    o2_in2:
+      name: T_10RDF20BO2BQ001  # A分区入口烟气氧含量
+      enable: 1  # 可用
+
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: BZFMGZ  # A1阀门故障报警
+    e2_1: BZNOXBBH  # A1NOx 3次不变化故障报警1#机，对应仪表1
+    e2_2: BZNOXBBH_2  # A1NOx 3次不变化故障报警1#机，对应仪表2
+    e3: BZSCFKDY1  # A1输出/反馈开度差值>1%故障报警1#机
+    e4: BZSCKDXY50  # A1输出开度<=50%故障报警1#机
+    e5_1: BZYHLDY8  # A1氧含量>8%故障报警1#机，对应仪表1
+    e5_2: BZYHLDY8_2  # A1氧含量>8%故障报警1#机，对应仪表2
+
+
+
+B1:
+#  Model: LSC340-1800
+  Enable: True
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: B1_P
+  Kd: B1_D
+  Ki: B1_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ20BCVOP001 # 阀门B1开度控制量
+        enable: 1   # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ20BCVFB001 # 阀门B1的开度，
+    failure_code:   #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: B_NOX_6O2_CK1  # A1仪表出口烟气折氧浓度
+        enable: 1  # 可用
+    o2_out:
+      name: T_10RDG20BO1BQ001  # A1仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:    # 读取阀门故障的点位，需要增加一个点位，每个阀门增加一个
+    e1: B1FMGZ  # A1阀门故障报警，
+    e2: B1NOXBBH  # A1NOx 3次不变化故障报警1#机
+    e3: B1SCFKDY1  # A1输出/反馈开度差值>1%故障报警1#机
+    e4: B1SCKDXY50  # A1输出开度<=50%故障报警1#机
+    e5: B1YHLDY8  # A1氧含量>8%故障报警1#机
+B2:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: B2_P
+  Kd: B2_D
+  Ki: B2_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ20BCVOP002 # 阀门A1开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ20BCVFB002 # 阀门A1的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1    # 1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: B_NOX_6O2_CK2    # A2仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG20BO2BQ001  # A2仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: B2FMGZ # A2阀门故障报警
+    e2: B2NOXBBH # A2NOx 3次不变化故障报警1#机
+    e3: B2SCFKDY1 # A2输出/反馈开度差值>1%故障报警1#机
+    e4: B2SCKDXY50 # A2输出开度<=50%故障报警1#机
+    e5: B2YHLDY8 # A2氧含量>8%故障报警1#机
+B3:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: B3_P
+  Kd: B3_D
+  Ki: B3_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ20BCVOP003 # 阀门A1开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ20BCVFB003 #  阀门A1的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: B_NOX_6O2_CK3   # A3仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG20BO3BQ001  # A3仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: B3FMGZ  # A3阀门故障报警
+    e2: B3NOXBBH # A3NOx 3次不变化故障报警1#机
+    e3: B3SCFKDY1 # A3输出/反馈开度差值>1%故障报警1#机
+    e4: B3SCKDXY50 # A3输出开度<=50%故障报警1#机
+    e5: B3YHLDY8 # A3氧含量>8%故障报警1#机
+B4:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: B4_P
+  Kd: B4_D
+  Ki: B4_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ20BCVOP004 # 阀门A1开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ20BCVFB004 #  阀门A1的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: B_NOX_6O2_CK4   # A4仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG20BO4BQ001  # A4仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: B4FMGZ  # A3阀门故障报警
+    e2: B4NOXBBH # A3NOx 3次不变化故障报警1#机
+    e3: B4SCFKDY1 # A3输出/反馈开度差值>1%故障报警1#机
+    e4: B4SCKDXY50 # A3输出开度<=50%故障报警1#机
+    e5: B4YHLDY8 # A3氧含量>8%故障报警1#机
+B5:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: B5_P
+  Kd: B5_D
+  Ki: B5_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ20BCVOP005 # 阀门A1开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ20BCVFB005 #  阀门A1的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: B_NOX_6O2_CK5   # A5仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG20BO5BQ001  # A1仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: B5FMGZ  # A3阀门故障报警
+    e2: B5NOXBBH # A3NOx 3次不变化故障报警1#机
+    e3: B5SCFKDY1 # A3输出/反馈开度差值>1%故障报警1#机
+    e4: B5SCKDXY50 # A3输出开度<=50%故障报警1#机
+    e5: B5YHLDY8 # A3氧含量>8%故障报警1#机
+B6:
+#  Model: LSC340-1800
+  Enable: true
+  p_min: 0 # 仪表量程下限
+  p_max: 100 # 仪表量程上限
+  v_min: 50  # 阀门开度下限
+  v_max: 100  #阀门开度上限
+  dt: 0.5   #需要新增对应的点位
+  Kp: B6_P
+  Kd: B6_D
+  Ki: B6_I
+  timeinterval:
+  GetVals:
+    set_opening:  #设置阀门开度，控制量
+        name: T_10RDJ20BCVOP006 # 阀门开度控制量
+        enable: 1    # 阀门1可用于计算
+    get_opening:  #获取阀门开度，反馈量
+        name: T_10RDJ20BCVFB006 #  阀门的开度，
+    failure_code:  #阀门故障代码
+        name:   #阀门故障代码，阀门自身送到PLC的，读出来即可
+        enable: 1   #  1表示阀门可用，0表示阀门故障
+    nox_out:
+        name: B_NOX_6O2_CK6   # 仪表出口烟气浓度
+        enable: 1    # 可用
+    o2_out:
+      name: T_10RDG20BO6BQ001  # 仪表出口氧含量
+      enable: 1  # 可用
+  Errors:
+    #fan error 4
+    e0:  # 总阀门的故障点位
+    e1: B6FMGZ  # 阀门故障报警
+    e2: B6NOXBBH # NOx 3次不S变化故障报警1#机
+    e3: B6SCFKDY1 # 输出/反馈开度差值>1%故障报警1#机
+    e4: B6SCKDXY50 # 输出开度<=50%故障报警1#机
+    e5: B6YHLDY8 # 氧含量>8%故障报警1#机
